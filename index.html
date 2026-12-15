@@ -1,1 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Yotvin Travel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--ink:#101418;--mut:#5d6670;--line:#dfe3e8;--blue:#1a73e8;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#1c2127;--ink:#f1f3f5;--line:#2c333a}}
+:root[data-theme="dark"]{--card:#1c2127;--ink:#f1f3f5;--line:#2c333a}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:#000;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;overflow:hidden}
+.screen{position:fixed;inset:0;display:none}.screen.on{display:flex}
+.lg{display:flex;align-items:center;width:min(78vw,700px)}
+.lg img{display:block;height:auto}
+.lg .l{width:33.14%;margin-right:1.43%}.lg .d{width:31.43%;margin-right:2%}.lg .r{width:32%}
+/* intro : ~2,5 s */
+#intro{background:#000;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .35s}
+#intro.out{opacity:0}
+.wipe{position:absolute;inset:0;background:#fff;clip-path:circle(0 at 50% 50%);animation:wipe .85s cubic-bezier(.7,0,.2,1) 1.05s forwards}
+@keyframes wipe{to{clip-path:circle(150% at 50% 50%)}}
+#intro .lg{position:relative;animation:zoom 2.4s cubic-bezier(.3,0,.3,1) forwards,glow 1.6s ease-out forwards}
+@keyframes zoom{from{transform:scale(.7)}to{transform:scale(1.35)}}
+@keyframes glow{from{filter:drop-shadow(0 0 18px rgba(70,200,255,.6))}to{filter:none}}
+#intro .d{position:relative;z-index:2;animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(0) rotate(-200deg)}to{transform:none}}
+#intro .l{animation:sl .6s cubic-bezier(.2,.8,.2,1) .35s both}
+#intro .r{animation:sr .6s cubic-bezier(.2,.8,.2,1) .35s both}
+@keyframes sl{from{transform:translateX(70%);opacity:0}to{transform:none;opacity:1}}
+@keyframes sr{from{transform:translateX(-70%);opacity:0}to{transform:none;opacity:1}}
+/* gate */
+#gate{--ink:#101418;--mut:#5d6670;--line:#dfe3e8;--card:#fff;background:#fff;color:#101418;color-scheme:light;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#gate .lg{width:min(64vw,300px);margin-bottom:6px}
+#gate h1{margin:0;font-size:clamp(24px,5vw,38px)}
+#gate p{margin:0;color:var(--mut);max-width:42ch}
+.cd{display:flex;gap:12px}
+.cd div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px;min-width:74px}
+.cd strong{display:block;font-size:clamp(26px,7vw,42px);font-variant-numeric:tabular-nums}
+.cd small{color:var(--mut)}
+.code{display:flex;gap:8px;margin-top:8px}
+.code input{font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:24px;background:#fff;color:#101418;width:min(60vw,240px);text-align:center}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:24px;padding:11px 20px}
+#err{color:#d93025;min-height:1.2em;font-size:14px}
+/* street view */
+#app{background:#000}
+#scene{position:absolute;inset:0;overflow:hidden;perspective:1000px;touch-action:none;user-select:none;cursor:grab}
+#scene.go{cursor:grabbing}
+#stage{position:absolute;inset:0;transition:transform .45s ease-in-out}
+#stage.turn{transform:rotateY(90deg)}
+#media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.25)}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:#000;transition:opacity .6s}
+#top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;pointer-events:none}
+.bar{pointer-events:auto;background:var(--card);border-radius:28px;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;gap:12px;padding:8px 18px 8px 12px;max-width:420px;font-size:15px}
+.bar img{width:26px;height:auto}
+.bar small{color:#5d6670;margin-left:auto}
+#mini{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:150px;height:110px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#ctrl{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:center}
+#ctrl button{width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#ctrl button:active{background:var(--line)}
+#ctrl .wide{width:auto;border-radius:24px;padding:0 16px;font-size:15px}
+#chev{position:absolute;left:50%;bottom:17%;width:84px;height:84px;margin-left:-42px;border:0;background:none;transform:perspective(300px) rotateX(55deg);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:perspective(300px) rotateX(55deg) translateY(-8px)}}
+#hint{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;pointer-events:none;transition:opacity 1s}
+@media (max-width:640px){#hint{display:none}}
+@media (prefers-reduced-motion:reduce){#chev{animation:none}}
+</style>
+</head>
+<body>
+<div id="k" hidden data-k="YT-7391-TRAVEL"></div>
 
+<div id="intro" class="screen on" aria-label="Yotvin Travel">
+  <div class="wipe"></div>
+  <div class="lg"><img class="l" alt="" src="l.png"><img class="d" alt="" src="d.png"><img class="r" alt="Yotvin Travel" src="r.png"></div>
+</div>
+
+<div id="gate" class="screen">
+  <div class="lg"><img class="l" alt="" src="l.png"><img class="d" alt="" src="d.png"><img class="r" alt="Yotvin Travel" src="r.png"></div>
+  <h1>Ouverture officielle le 1er février 2027</h1>
+  <p>Avec un code d’accès, vous pouvez entrer dès maintenant.</p>
+  <div class="cd"><div><strong id="d">0</strong><small>jours</small></div><div><strong id="h">0</strong><small>heures</small></div><div><strong id="m">0</strong><small>minutes</small></div><div><strong id="s">0</strong><small>secondes</small></div></div>
+  <form class="code" onsubmit="return false">
+    <input id="ci" type="password" placeholder="Code d’accès" autocomplete="off" aria-label="Code d’accès">
+    <button class="btn" id="cb" type="button">Entrer</button>
+  </form>
+  <div id="err" role="alert"></div>
+</div>
+
+<div id="app" class="screen">
+  <div id="scene">
+    <div id="stage"><video id="media" muted playsinline preload="auto"></video></div>
+    <button id="chev" aria-label="Avancer"><svg viewBox="0 0 84 84"><path d="M10 62 L42 26 L74 62 L74 74 L42 40 L10 74Z" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2"/></svg></button>
+  </div>
+  <div id="top"><div class="bar"><img alt="" src="d.png"><span>Autoroute vers Barcelone</span><small id="dr">Avant</small></div></div>
+  <svg id="mini" viewBox="0 0 150 110" aria-label="Mini-carte">
+    <rect width="150" height="110" fill="#e8eaed"/><rect y="70" width="150" height="40" fill="#c8e6c9"/><rect x="95" width="55" height="45" fill="#bbdefb"/>
+    <path d="M20 90 L130 22" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M20 90 L130 22" stroke="#fbc02d" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+    <g id="pin"><circle r="9" fill="#1a73e8" stroke="#fff" stroke-width="2.5"/><path d="M0 -5 L4 3 L-4 3 Z" fill="#fff"/></g>
+  </svg>
+  <div id="ctrl"><button id="fw" aria-label="Avancer">▲</button><button id="turn" class="wide" aria-label="Demi-tour à 180 degrés">⟲ 180°</button><button id="bk" aria-label="Reculer">▼</button></div>
+  <div id="hint">Clic : avancer · Maintenir : rouler · Glisser : regarder autour · Clic droit ou ▼ : reculer · Q : 180°</div>
+  <div id="load">Chargement de la route…</div>
+</div>
+<script>
+(function(){
+var END=new Date("2027-02-01T00:00:00+01:00").getTime(),$=function(i){return document.getElementById(i)};
+function show(id){["intro","gate","app"].forEach(function(n){$(n).classList.toggle("on",n===id)})}
+function unlocked(){try{return sessionStorage.getItem("yt")==="1"}catch(e){return false}}
+function next(){if(Date.now()>=END||unlocked()){show("app");start()}else{show("gate");tick()}}
+var done=false;function endIntro(){if(done)return;done=true;$("intro").classList.add("out");setTimeout(next,350)}
+setTimeout(endIntro,2600);$("intro").addEventListener("click",endIntro);
+var timer;function tick(){clearInterval(timer);
+  function u(){var t=END-Date.now();if(t<=0){clearInterval(timer);show("app");start();return}
+    $("d").textContent=Math.floor(t/864e5);$("h").textContent=Math.floor(t/36e5)%24;$("m").textContent=Math.floor(t/6e4)%60;$("s").textContent=Math.floor(t/1e3)%60}
+  u();timer=setInterval(u,1000)}
+function tryCode(){if($("ci").value.trim().toUpperCase()===$("k").getAttribute("data-k").toUpperCase()){try{sessionStorage.setItem("yt","1")}catch(e){}clearInterval(timer);show("app");start()}
+  else{$("err").textContent="Code incorrect. Vérifiez et réessayez.";$("ci").select()}}
+$("cb").addEventListener("click",tryCode);$("ci").addEventListener("keydown",function(e){if(e.key==="Enter")tryCode()});
+
+var v=$("media"),D=80,target=0,cur=0,ctl=0,flipped=false,turning=false,started=false,last=0,down=false,t0=0,x0=0,dragged=false,btn=1,pan=0,panBase=0;
+function ds(){return flipped?-1:1}
+function cl(x,a,b){return Math.max(a,Math.min(b,x))}
+function apply(){v.style.transform="translateX("+pan+"px) scale("+(flipped?-1.25:1.25)+",1.25)";$("dr").textContent=flipped?"Arrière":"Avant"}
+function turn180(){if(turning)return;turning=true;var st=$("stage");st.classList.add("turn");
+  setTimeout(function(){flipped=!flipped;pan=-pan;apply();st.style.transition="none";st.style.transform="rotateY(-90deg)";void st.offsetWidth;st.style.transition="";st.classList.remove("turn");st.style.transform="";turning=false},450)}
+function loop(t){
+  var dt=Math.min(.05,(t-last)/1000||0);last=t;
+  var held=ctl||(down&&!dragged&&performance.now()-t0>220?btn:0);
+  if(held&&!turning)target=cl(target+held*ds()*dt*2,0,D);
+  cur+=(target-cur)*Math.min(1,dt*9);
+  if(Math.abs(v.currentTime-cur)>.03)v.currentTime=cur;
+  var f=cur/D;$("pin").setAttribute("transform","translate("+(20+110*f)+","+(90-68*f)+") rotate("+(flipped?-120:60)+")");
+  requestAnimationFrame(loop)}
+function start(){
+  if(started)return;started=true;
+  v.src="video.mp4";
+  v.addEventListener("loadedmetadata",function(){D=Math.max(1,v.duration-.1)});
+  v.addEventListener("loadeddata",function(){$("load").style.opacity=0;setTimeout(function(){$("load").style.display="none"},600)});
+  apply();var sc=$("scene");
+  sc.addEventListener("pointerdown",function(e){if(e.target.id==="chev"||e.target.closest("#chev"))return;down=true;t0=performance.now();x0=e.clientX;panBase=pan;dragged=false;btn=(e.button===2||e.shiftKey)?-1:1;sc.classList.add("go");$("hint").style.opacity=0});
+  sc.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-x0;if(Math.abs(dx)>6)dragged=true;if(dragged){pan=cl(panBase+dx,-innerWidth*.125,innerWidth*.125);apply()}});
+  addEventListener("pointerup",function(){if(down&&!dragged&&performance.now()-t0<220)target=cl(target+btn*ds()*2.5,0,D);down=false;sc.classList.remove("go")});
+  sc.addEventListener("contextmenu",function(e){e.preventDefault()});
+  sc.addEventListener("wheel",function(e){e.preventDefault();target=cl(target+(e.deltaY<0?1:-1)*ds()*D*.01,0,D)},{passive:false});
+  $("chev").addEventListener("click",function(){target=cl(target+ds()*4,0,D)});
+  function hold(id,s){var x=$(id);x.addEventListener("pointerdown",function(e){e.stopPropagation();ctl=s});["pointerup","pointerleave"].forEach(function(n){x.addEventListener(n,function(){ctl=0})})}
+  hold("fw",1);hold("bk",-1);$("turn").addEventListener("click",turn180);
+  addEventListener("keydown",function(e){var k=e.key.toLowerCase();if(k==="arrowup"||k==="w")ctl=1;else if(k==="arrowdown"||k==="s")ctl=-1;else if(k==="q"||k==="arrowleft"||k==="arrowright")turn180()});
+  addEventListener("keyup",function(e){var k=e.key.toLowerCase();if("arrowup w arrowdown s".split(" ").indexOf(k)>-1)ctl=0});
+  requestAnimationFrame(loop)}
+})();
+</script>
+</body>
+</html>
